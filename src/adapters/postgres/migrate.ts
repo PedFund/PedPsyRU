@@ -95,4 +95,5 @@ export async function grantRuntime(client: PoolClient, role: string): Promise<vo
 await client.query(`GRANT EXECUTE ON FUNCTION pedpsy.attempt_invalidated(uuid),pedpsy.retry_own_attempt(uuid) TO "${role}"`);
 await client.query(`GRANT EXECUTE ON FUNCTION pedpsy.create_password_reset(text,text,text,bigint),pedpsy.consume_password_reset(text,text,text,text,text,text) TO "${role}"`);
 await client.query(`GRANT EXECUTE ON FUNCTION pedpsy.create_password_reset_v3(text,text,text,bigint),pedpsy.consume_password_reset_v3(text,text,text,text,text,text),pedpsy.reset_email_audit(uuid,boolean) TO "${role}"`);
+await client.query(`GRANT EXECUTE ON FUNCTION pedpsy.read_own_display_code() TO "${role}"`);
 }
