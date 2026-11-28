@@ -68,9 +68,9 @@ export class PostgresParticipantGateway implements ParticipantGateway {
     const context = await this.uow.context(token);
     return {context, csrf: csrfFor(token)};
   }
-  async session(token: string): Promise<{context: ParticipantContext; csrf: string; attempts: PublicAttempt[]; code: string | null}> {
+  async session(token: string): Promise<{context: ParticipantContext; csrf: string; attempts: PublicAttempt[]}> {
     const context = await this.uow.context(token);
-    const state = await this.withSession(token, async client => {
+    const attempts = await this.withSession(token, async client => {
       // Scope the scan to the current participant before RLS evaluates the
       // per-row ownership policy (121). Without the predicate this read was
       // O(all attempts in the database); the policy itself is unchanged.
@@ -78,12 +78,9 @@ export class PostgresParticipantGateway implements ParticipantGateway {
         "SELECT id,status,revision,current_item_id FROM pedpsy.attempts WHERE study_id=$1 AND enrollment_id=ANY(pedpsy.own_enrollment_ids()) ORDER BY id", [context.studyId]);
       await client.query("INSERT INTO pedpsy.access_audit_events(id,at_ms,credential_id,study_id,action,outcome,reason,record_count) SELECT gen_random_uuid(),floor(extract(epoch FROM clock_timestamp())*1000)::bigint,credential_id,study_id,'session_read','allow','OWN_SCOPE',$1 FROM pedpsy.session_actor()",[rows.rowCount]);
       await client.query("SELECT pedpsy.touch_session()");
-      // Own display code (шифр) for the session menu; the runtime role has no
-      // direct SELECT on participants, so the value comes from the definer read.
-      const code = (await client.query<{code: string | null}>("SELECT pedpsy.read_own_display_code() AS code")).rows[0]?.code ?? null;
-      return {attempts: rows.rows.map(r => ({id:r.id,status:r.status,revision:Number(r.revision),current_item_id:r.current_item_id})), code};
+      return rows.rows.map(r => ({id:r.id,status:r.status,revision:Number(r.revision),current_item_id:r.current_item_id}));
     });
-    return {context,csrf:csrfFor(token),attempts:state.attempts,code:state.code};
+    return {context,csrf:csrfFor(token),attempts};
   }
   assertCsrf(token: string, csrf: string): void {
     if (!validToken(token) || !equalText(csrf,csrfFor(token))) throw new ParticipationError(403,"CSRF_REJECTED");

@@ -4,7 +4,7 @@ export interface PublicAttempt {id: string; status: "draft" | "completed"; revis
 export interface ParticipantForm {id: string; version: string; title?:string; instruction?:string; presentation?:{id:string;version:string}; rules?:{require_all?:boolean;quota?:Record<string,number>}; items: {id: string; number: number; text?:string; options: {value: string; text: string}[]}[]}
 export interface ParticipantGateway {
   login(input: unknown): Promise<LoginSession>;
-  session(token: string): Promise<{context: ParticipantContext; csrf: string; attempts: PublicAttempt[]; code: string | null}>;
+  session(token: string): Promise<{context: ParticipantContext; csrf: string; attempts: PublicAttempt[]}>;
   // Authentication only: no attempts read, audit or last_seen update.
   auth?(token: string): Promise<{context: ParticipantContext; csrf: string}>;
   logout(token: string, csrf: string): Promise<void>;
