@@ -27,6 +27,12 @@ test("registration browser: group link + email + password signs in without a cod
   assert.equal(await page.evaluate("document.getElementById('message').textContent.includes('Аккаунт создан')"), true);
   // The new session survives a reload, so the account is usable immediately.
   await page.reload("document.getElementById('participant-stage-list')");
+  // After sign-out the same card keeps the study name, but registration stays
+  // link-only: the tabs are hidden and the login form is shown.
+  await page.evaluate("document.getElementById('participant-logout').click()");
+  await page.wait("!document.getElementById('participant-login-form').hidden");
+  assert.equal(await page.evaluate("document.getElementById('join-title').textContent"), x.design.title);
+  assert.equal(await page.evaluate("document.getElementById('entry-tabs').hidden"), true);
 });
 // A tab that signed in elsewhere loses the registration cookie: the next
 // registration submit must refresh the pending token itself instead of failing
