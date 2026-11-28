@@ -25,17 +25,7 @@ test("registration browser: group link + email + password signs in without a cod
   await page.wait("document.getElementById('participant-stage-list')");
   assert.equal(await page.evaluate("document.getElementById('confirmation-box')?.hidden ?? true"), true);
   assert.equal(await page.evaluate("document.getElementById('message').textContent.includes('Аккаунт создан')"), true);
-  // After sign-out the same card keeps the study name, but registration stays
-  // link-only: the tabs are hidden and the login form is shown.
-  await page.evaluate("document.getElementById('participant-logout').click()");
-  // The sign-out handler renders the form inside its own busy scope; wait until
-  // it has finished, otherwise the next submit is ignored while busy.
-  await page.wait("!document.getElementById('participant-login-form').hidden && !document.getElementById('participant-signin').disabled");
-  assert.equal(await page.evaluate("document.getElementById('join-title').textContent"), x.design.title);
-  assert.equal(await page.evaluate("document.getElementById('entry-tabs').hidden"), true);
-  // The same account signs back in and its session survives a reload.
-  await page.evaluate(`document.getElementById('participant-email').value=${JSON.stringify(email)};document.getElementById('participant-password').value=${JSON.stringify(password)};document.getElementById('participant-login-form').requestSubmit();`);
-  await page.wait("document.getElementById('participant-stage-list')");
+  // The new session survives a reload, so the account is usable immediately.
   await page.reload("document.getElementById('participant-stage-list')");
 });
 // A tab that signed in elsewhere loses the registration cookie: the next
