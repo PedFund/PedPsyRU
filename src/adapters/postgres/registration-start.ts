@@ -53,7 +53,15 @@ export class PostgresRegistrationStart implements Pick<ParticipantRegistration,"
       const salt=randomBytes(16),bytes=await this.derivePassword(input.password,salt,64,SCRYPT);let passwordHash:string;
       try{passwordHash=bytes.toString("hex");}finally{bytes.fill(0);}
       await accountTransaction(this.pool,async c=>{await c.query("SELECT pedpsy.complete_registration_direct($1,$2,$3,$4,$5)",
-        [id,tokenHash(pendingToken),"scrypt-N131072-r8-p1-dk64",salt.toString("hex"),passwordHash]);});
+        [id,tokenHash(pendingToken),"scrypt-N131072-r8-p1-dk64",salt.toString("hex"),passwordHash]);})
+        // The address already owns a contact in this study. The database refuses
+        // before writing anything; the reason becomes the documented client error
+        // (sign in, or recover the password) instead of an unhandled 500.
+        .catch(error=>{
+          const code=(error as {code?:string}).code,message=(error as {message?:string}).message;
+          if(code==="P0001"&&message==="EMAIL_ALREADY_REGISTERED")throw new ParticipationError(409,"EMAIL_ALREADY_REGISTERED");
+          throw error;
+        });
       return {status:"registered"};
     });
   }
