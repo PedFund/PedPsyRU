@@ -28,3 +28,18 @@ test("registration browser: group link + email + password signs in without a cod
   // The new session survives a reload, so the account is usable immediately.
   await page.reload("document.getElementById('participant-stage-list')");
 });
+// A tab that signed in elsewhere loses the registration cookie: the next
+// registration submit must refresh the pending token itself instead of failing
+// with a bare CSRF refusal ("Операция не выполнена").
+test("registration browser: the register tab survives a cleared pending cookie", {timeout:120000}, async t => {
+  const {x, browser} = await scope(t);
+  const email = "browser.after.signin@example.test", password = "Synthetic-Direct-2026!y";
+  const page = await browser.tab("http://127.0.0.1:4174/workspace#join=" + x.invite.invite_token);
+  await page.wait("document.getElementById('participant-register-form') && !document.getElementById('participant-signin').disabled");
+  // A sign-in elsewhere clears the registration cookie and rotates the pending
+  // token, so the token this page still holds is stale.
+  await page.evaluate("document.cookie='pedpsy_registration_demo=; Path=/; Max-Age=0'");
+  await page.evaluate(`document.getElementById('registration-email').value=${JSON.stringify(email)};document.getElementById('registration-password').value=${JSON.stringify(password)};document.getElementById('contact-approval').checked=true;document.getElementById('participant-register-form').requestSubmit();`);
+  await page.wait("document.getElementById('participant-stage-list')");
+  assert.equal(await page.evaluate("document.getElementById('message').textContent.includes('Аккаунт создан')"), true);
+});
