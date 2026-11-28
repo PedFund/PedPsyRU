@@ -28,7 +28,9 @@ test("registration browser: group link + email + password signs in without a cod
   // After sign-out the same card keeps the study name, but registration stays
   // link-only: the tabs are hidden and the login form is shown.
   await page.evaluate("document.getElementById('participant-logout').click()");
-  await page.wait("!document.getElementById('participant-login-form').hidden");
+  // The sign-out handler renders the form inside its own busy scope; wait until
+  // it has finished, otherwise the next submit is ignored while busy.
+  await page.wait("!document.getElementById('participant-login-form').hidden && !document.getElementById('participant-signin').disabled");
   assert.equal(await page.evaluate("document.getElementById('join-title').textContent"), x.design.title);
   assert.equal(await page.evaluate("document.getElementById('entry-tabs').hidden"), true);
   // The same account signs back in and its session survives a reload.
