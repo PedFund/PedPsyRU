@@ -74,29 +74,39 @@ function resultFor(participant:ResultExportParticipant,methodId:string){
   return participant.results?.find(result=>result.method_id===methodId);
 }
 function methodColumns(method:MethodExport):Column[]{
-  const columns:Column[]=[
-    {header:"ID участника",kind:"base",value:participant=>participant.participant_id},
-    ...method.classifications.map((classification,index)=>({
+  // Each scale is exported as a pair: its level right next to its numeric value.
+  // Levels and numbers used to be separated by the whole level block plus the
+  // profile columns, so a reader could not compare them in the same row view.
+  const scaleCount=Math.max(method.classifications.length,method.measures.length);
+  const scales:Column[]=[];
+  for(let index=0;index<scaleCount;index++){
+    const classification=method.classifications[index];
+    if(classification)scales.push({
       header:"Индикатор: "+(classification.label||classification.code||String(index+1)),
-      kind:"indicator" as const,
+      kind:"indicator",
       value:(participant:ResultExportParticipant)=>{
         const result=resultFor(participant,method.id);
         const row=result?.classifications?.[index];
         return row?text(row.value):"";
       }
-    })),
-    {header:"Пол",kind:"base",value:participant=>profileValue(participant,"sex")},
-    {header:"Возраст",kind:"base",value:participant=>profileValue(participant,"age")},
-    ...method.measures.map((measure,index)=>({
+    });
+    const measure=method.measures[index];
+    if(measure)scales.push({
       header:"Показатель: "+(measure.label||measure.code||String(index+1)),
-      kind:"measure" as const,
+      kind:"measure",
       value:(participant:ResultExportParticipant)=>{
         const result=resultFor(participant,method.id);
         const row=result?.measures?.[index];
         if(!row)return "";
         return typeof row.value==="number"?row.value:text(row.value);
       }
-    })),
+    });
+  }
+  const columns:Column[]=[
+    {header:"ID участника",kind:"base",value:participant=>participant.participant_id},
+    ...scales,
+    {header:"Пол",kind:"base",value:participant=>profileValue(participant,"sex")},
+    {header:"Возраст",kind:"base",value:participant=>profileValue(participant,"age")},
     ...method.responses.map((response,index)=>({
       header:"Вопрос "+(response.ordinal||index+1)+": "+(response.label||response.item_id),
       kind:"question" as const,
