@@ -27,8 +27,7 @@ function zipEntries(buffer){
 test("results CSV: anonymous id, profile, consents, indicators, measures and primary answers",()=>{
   const csv=resultsCsv(data);
   assert.match(csv,/ID участника;Пол;Возраст;Согласие:/);
-  assert.match(csv,/Шкала тревожности — Индикатор: Ситуативная/);
-  assert.match(csv,/Шкала тревожности — Показатель: СТ/);
+  assert.match(csv,/Шкала тревожности — Индикатор: Ситуативная;Шкала тревожности — Показатель: СТ/);
   assert.match(csv,/Шкала тревожности — Вопрос 1: Я спокоен/);
   assert.match(csv,/Женский;34;Да;Да;/);
   assert.doesNotMatch(csv,/email|почта/i);
@@ -39,10 +38,11 @@ test("results XLSX: passport sheet first, then one short-named sheet per method"
   assert.match(workbook,/Паспортичка/);
   assert.match(workbook,/Шкала тревожности/);
   const sheet=files.get("xl/worksheets/sheet2.xml")||"";
-  assert.match(sheet,/Индикатор: Ситуативная/);
+  // The numeric value sits next to its own level, not after the profile block.
+  assert.match(sheet,/Индикатор: Ситуативная[^]*?Показатель: СТ/);
+  assert.doesNotMatch(sheet,/Индикатор: Ситуативная[^]*?Пол[^]*?Показатель: СТ/);
   assert.match(sheet,/Пол/);
   assert.match(sheet,/Возраст/);
-  assert.match(sheet,/Показатель: СТ/);
   assert.match(sheet,/Вопрос 1: Я спокоен/);
   assert.doesNotMatch(JSON.stringify([...files.values()]),/email|почта/i);
 });
