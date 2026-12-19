@@ -21,6 +21,11 @@ test("PostgreSQL registration: password reset by e-mailed code replaces the cred
   // Same vault as the fixture: the sealed delivery envelope keeps working.
   const registration = new PostgresParticipantRegistration(f.runtime, x.vault, undefined, false, undefined,
     {send: async message => {sent.push(message);}});
+  // Migration 160: five wrong passwords exhaust the personal 5-per-15-minutes
+  // bucket — exactly what someone who forgot the password does before
+  // requesting the reset. The consumed reset below must clear it, so the first
+  // login with the fresh password works at once instead of LOGIN_THROTTLED.
+  for(let i=0;i<5;i++)await assert.rejects(x.registration.login({email,password:"wrong synthetic password"}));
   assert.deepEqual(await registration.forgotPassword(x.invite.invite_token, {email}, browser, ""), {status: "accepted"});
   assert.deepEqual(await registration.forgotPassword(x.invite.invite_token, {email: "nobody@example.test"}, browser, ""), {status: "accepted"});
   assert.equal(sent.length, 1);

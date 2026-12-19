@@ -28,6 +28,12 @@ test("PostgreSQL login lock: a successful login resets the failure counter",setu
   await login(x,x.password);
   await clearLock(f,x);
   assert.equal(await blocked(f,x),false);
+  // Migration 160: a success no longer spends the personal 5-per-15-minutes
+  // admission bucket (the reported "repeat sign-in blocked for about 10
+  // minutes"), so signing in and out repeatedly stays possible. Before it the
+  // sixth attempt here was refused with 429 even with the correct password.
+  for(let i=1;i<=5;i++)await login(x,x.password);
+  assert.equal(await blocked(f,x),false,"successful logins leave no lock counter");
   for(let i=1;i<=9;i++)await assert.rejects(login(x,wrong));
   assert.equal(await blocked(f,x),false,"nine failures stay below the lock threshold");
   await assert.rejects(login(x,wrong));
