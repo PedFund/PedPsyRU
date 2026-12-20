@@ -12,4 +12,8 @@ export function registerMethodLibrary(app:FastifyInstance,origin:string,api?:Met
   app.get("/api/v2/staff/method-library",async r=>{noQuery(r);return api.list(cookie(r,"staff"));});
   app.get("/api/v2/staff/method-library/:id/:version",async r=>{noQuery(r);const p=r.params as {id:string;version:string};return api.read(cookie(r,"staff"),p.id,p.version);});
   app.get("/api/v2/staff/method-transfer/status",async r=>{noQuery(r);return api.transferStatus(cookie(r,"staff"));});
+  for(const realm of ["researcher","staff"] as const){
+    app.get("/api/v2/"+realm+"/statblank-bank",async r=>{const q=r.query as Record<string,unknown>;if(Object.keys(q).some(k=>!["q","category","limit"].includes(k)))throw new ParticipationError(400,"INVALID_REQUEST");return api.bankSearch(cookie(r,realm),q.q??"",q.category,["",undefined,null].includes(q.limit as string|undefined)?undefined:q.limit);});
+    app.get("/api/v2/"+realm+"/statblank-bank/:slug",async r=>{noQuery(r);const p=r.params as {slug:string};return api.bankRead(cookie(r,realm),p.slug);});
+  }
 }
