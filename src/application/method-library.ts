@@ -21,4 +21,11 @@ export function createMethodLibraryApi(store:MethodLibrary){return {
   read:(token:string,id:string,version:string)=>{if(!/^[a-z][a-z0-9_]{0,95}$/.test(id)||!/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(version)||version.length>32)throw new ParticipationError(404,"NOT_AVAILABLE");return store.read(token,id,version);},
   catalog:async(token:string,query:unknown)=>{if(typeof query!=="string"||query.length>120||/[\u0000-\u001f\u007f]/.test(query))throw new ParticipationError(400,"INVALID_REQUEST");const q=query.trim().toLocaleLowerCase("ru-RU");return (await store.catalog(token)).filter(m=>[m.title,...m.authors,...m.indicators,...m.search_terms].join(" ").toLocaleLowerCase("ru-RU").includes(q));}
   ,transferStatus:(token:string)=>store.transferStatus(token)
+  ,bankSearch:async(token:string,query:unknown,category:unknown,limit:unknown)=>{
+    if(typeof query!=="string"||query.length>200||/[\u0000-\u001f\u007f]/.test(query))throw new ParticipationError(400,"INVALID_REQUEST");
+    if(category!==undefined&&category!==null&&(typeof category!=="string"||category.length<1||category.length>120))throw new ParticipationError(400,"INVALID_REQUEST");
+    const parsedLimit=limit===undefined||limit===null||limit===""?50:Number(limit);
+    if(!Number.isInteger(parsedLimit)||parsedLimit<1||parsedLimit>200)throw new ParticipationError(400,"INVALID_REQUEST");
+    return store.bankSearch(token,query,typeof category==="string"?category:null,parsedLimit);}
+  ,bankRead:(token:string,slug:unknown)=>{if(typeof slug!=="string"||!/^[a-z0-9][a-z0-9-]{1,119}$/.test(slug))throw new ParticipationError(404,"NOT_AVAILABLE");return store.bankRead(token,slug);}
 };}

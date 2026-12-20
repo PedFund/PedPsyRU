@@ -1,5 +1,5 @@
 import type {Pool} from "pg";
-import type {MethodLibrary,PreparedMethodDraft,MethodLibraryRecord,CatalogMethod,PlanningMethod,MethodTransferStatus} from "../../ports/method-library.js";
+import type {MethodLibrary,PreparedMethodDraft,MethodLibraryRecord,CatalogMethod,PlanningMethod,MethodTransferStatus,BankEntryMeta,BankEntry} from "../../ports/method-library.js";
 import {ParticipationError} from "../../ports/errors.js";
 import {accountTransaction,tokenHash,accountWallTime} from "./account-transaction.js";
 import {requireAccountPermission} from "../../ports/account-policy.js";
@@ -26,4 +26,6 @@ export class PostgresMethodLibrary implements MethodLibrary{
   read(token:string,id:string,version:string){return this.call<{record:MethodLibraryRecord;package_json:string}>(token,"SELECT pedpsy.read_method_library($1,$2) data",[id,version]);}
   catalog(token:string){return this.call<readonly CatalogMethod[]>(token,"SELECT pedpsy.read_available_methods() data",[],false);}
   transferStatus(token:string){return this.call<MethodTransferStatus>(token,"SELECT pedpsy.method_transfer_status() data",[]);}
+  bankSearch(token:string,query:string,category:string|null,limit:number){return this.call<readonly BankEntryMeta[]>(token,"SELECT pedpsy.statblank_bank_search($1,$2,$3) data",[query,category,limit],false);}
+  bankRead(token:string,slug:string){return this.call<BankEntry>(token,"SELECT pedpsy.statblank_bank_read($1) data",[slug],false);}
 }

@@ -57,8 +57,10 @@
           <button type="button" data-study-filter="archived">Архивные</button>
         </nav>
         <div id="studies"></div>
+        <details id="statblank-bank" class="create-study"><summary>Банк методик statblank (справочник, 3 479 — не публикуются)</summary><div class="method-analytics-filters"><label>Поиск: название, автор или категория<input id="bank-search" type="search" maxlength="200" placeholder="Например, выгорание"></label><button id="bank-search-run" type="button">Найти</button></div><p id="bank-count" class="muted"></p><div id="bank-results"></div></details>
         <p class="muted">Индивидуальные ответы и баллы исследователю не выдаются. После активации создайте общую групповую ссылку.</p>
       </section>
+      <dialog id="bank-dialog"><h3 id="bank-dialog-title"></h3><p id="bank-dialog-meta" class="muted"></p><pre id="bank-dialog-text" class="document"></pre><form method="dialog"><button class="secondary">Закрыть</button></form></dialog>
 
       <div id="staff-home" hidden>
         <nav class="tabs" aria-label="Разделы кабинета"><button data-tab="researchers-panel">Исследователи</button><button data-tab="study-directory-panel">Исследования</button><button data-tab="protocols-panel">Протоколы и результаты</button><button data-tab="method-authoring-panel">Добавить методику</button><button data-tab="method-transfer-panel" id="method-transfer-tab" hidden>Перенос методик</button><button id="staff-tab" data-tab="staff-panel" hidden>Административные роли</button></nav>
