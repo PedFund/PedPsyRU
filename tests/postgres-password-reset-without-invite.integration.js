@@ -10,7 +10,7 @@ const {PostgresParticipantRegistration} = require("../dist/src/adapters/postgres
 const {ContactTokenVault} = require("../dist/src/adapters/security/contact-token-vault.js");
 const token = () => randomBytes(32).toString("base64url");
 const body = (email, password) => ({email, password, contact_notice_version: "personal-data-consent-2026-11-24", accept_contact_notice: true});
-const codeOf = message => message.text.match(/Код для смены пароля: ([A-Za-z0-9_-]{43})/)[1];
+const codeOf = message => message.text.match(/Код для смены пароля: ([A-HJ-NP-Z2-9]{10})/)[1];
 function recovering(f, sent) {
   // A capturing mailer stands in for SMTP: delivery is the caller's business,
   // the code itself is never exposed by the API.

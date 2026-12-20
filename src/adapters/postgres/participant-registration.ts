@@ -11,6 +11,22 @@ import {LoginLock} from "./login-lock.js";
 import {DEFAULT_PARTICIPANT_ADMISSION, type ParticipantAdmissionPolicy} from "../../ports/login-policy.js";
 import {DerivationGate} from "../derivation-gate.js";
 interface Material {throttled:boolean;credential_id:string;credential_version:number;salt:string;password_hash:string;contact_id:string}
+// The e-mailed password reset code is deliberately short and typeable: ten
+// characters from an unambiguous alphabet (no 0/O/1/I). 256 divides evenly by
+// the 32-symbol alphabet, so byte%32 is uniform. Brute force stays out of
+// reach: each reset allows five attempts, the per-email bucket is 5 per 15
+// minutes and failures feed the identity lockout. Legacy 43-character codes
+// issued before this change keep working until they expire (30 minutes).
+const RESET_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const generateResetCode = ():string => Array.from(randomBytes(10), b => RESET_ALPHABET[b % 32]).join("");
+const normalizeResetCode = (value:string):string|null => {
+  const text = String(value ?? "").trim();
+  if (/^[A-Za-z0-9]{10}$/.test(text)) {
+    const upper = text.toUpperCase();
+    return /^[A-HJ-NP-Z2-9]{10}$/.test(upper) ? upper : null;
+  }
+  return /^[A-Za-z0-9_-]{20,80}$/.test(text) ? text : null;
+};
 // Persistence-only composition. HTTP/CSRF/delivery/bootstrap wiring follows in
 // its own small block. No identity is created or asserted on a GET.
 export class PostgresParticipantRegistration implements ParticipantRegistration {
@@ -89,7 +105,7 @@ export class PostgresParticipantRegistration implements ParticipantRegistration 
     // phone, after sign-out) must still be able to start the recovery.
     if((inviteToken&&!validToken(inviteToken))||!validToken(pendingToken)||!input||Array.isArray(input)||Object.keys(input).join(",")!=="email")
       throw new ParticipationError(400,"INVALID_REGISTRATION_INPUT");
-    const email=participantEmail(input.email),code=randomBytes(32).toString("base64url");
+    const email=participantEmail(input.email),code=generateResetCode();
     const created=await accountTransaction(this.pool,async c=>(await c.query<{study_id:string|null;outcome:string}>(
       "SELECT study_id,outcome FROM pedpsy.create_password_reset_v3($1,$2,$3,$4)",
       [validToken(inviteToken)?tokenHash(inviteToken):null,email,tokenHash(code),1800000])).rows[0]);
@@ -99,6 +115,7 @@ export class PostgresParticipantRegistration implements ParticipantRegistration 
       try{await this.mailer.send({to:email,subject:"Сброс пароля — МетодТест",text:[
         "Здравствуйте!","","Код для смены пароля: "+code,"",
         "Вернитесь на страницу входа, выберите «Забыли пароль?» и введите этот код вместе с новым паролем.",
+        "Код можно вводить заглавными или строчными буквами — регистр не важен.",
         "Код действует 30 минут и допускает пять попыток.",
         "Если вы не запрашивали смену пароля, просто проигнорируйте письмо."].join("\r\n")});}
       catch{delivered=false;}
@@ -112,13 +129,14 @@ export class PostgresParticipantRegistration implements ParticipantRegistration 
     if((inviteToken&&!validToken(inviteToken))||!validToken(pendingToken)||!input||Array.isArray(input)||
       Object.keys(input).sort().join(",")!=="code,email,password")
       throw new ParticipationError(400,"INVALID_REGISTRATION_INPUT");
-    if(!/^[A-Za-z0-9_-]{20,80}$/.test(input.code)||!validPassword(input.password)||/[\u0000-\u001f\u007f]/.test(input.password))
+    const code=normalizeResetCode(input.code);
+    if(!code||!validPassword(input.password)||/[\u0000-\u001f\u007f]/.test(input.password))
       throw new ParticipationError(400,"INVALID_REGISTRATION_INPUT");
     const salt=randomBytes(16),bytes=await this.derivePassword(input.password,salt,64,SCRYPT);let hash:string;
     try{hash=bytes.toString("hex");}finally{bytes.fill(0);}
     const outcome=await accountTransaction(this.pool,async c=>(await c.query<{outcome:string}>(
       "SELECT pedpsy.consume_password_reset_v3($1,$2,$3,$4,$5,$6) outcome",
-      [validToken(inviteToken)?tokenHash(inviteToken):null,participantEmail(input.email),tokenHash(input.code),"scrypt-N131072-r8-p1-dk64",salt.toString("hex"),hash])).rows[0]?.outcome);
+      [validToken(inviteToken)?tokenHash(inviteToken):null,participantEmail(input.email),tokenHash(code),"scrypt-N131072-r8-p1-dk64",salt.toString("hex"),hash])).rows[0]?.outcome);
     if(outcome!=="ok")throw new ParticipationError(404,"NOT_AVAILABLE");
     return {status:"password_reset"};
   }
