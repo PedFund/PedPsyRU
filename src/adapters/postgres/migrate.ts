@@ -87,7 +87,6 @@ export async function grantRuntime(client: PoolClient, role: string): Promise<vo
   await client.query(`GRANT EXECUTE ON FUNCTION pedpsy.statblank_bank_search(text,text,integer),pedpsy.statblank_bank_read(text) TO "${role}"`);
   await client.query(`GRANT EXECUTE ON FUNCTION pedpsy.read_research_workbench(uuid),pedpsy.change_research_workbench(uuid,integer,text,jsonb),pedpsy.close_research_stage(uuid,integer,uuid),pedpsy.change_research_profile_schema(uuid,integer,jsonb),pedpsy.research_progress(uuid),pedpsy.research_method_progress(uuid),pedpsy.research_method_analytics(uuid,uuid,uuid),pedpsy.research_participant_passport_stats(uuid),pedpsy.own_profile(text,integer,integer,jsonb),pedpsy.research_results_export(uuid) TO "${role}"`);
   await client.query(`GRANT EXECUTE ON FUNCTION pedpsy.add_research_stage(uuid,integer,uuid,text) TO "${role}"`);
-  await client.query(`GRANT EXECUTE ON FUNCTION pedpsy.retire_research_stage(uuid,integer,uuid) TO "${role}"`);
   await client.query(`GRANT EXECUTE ON FUNCTION pedpsy.publish_authoring_method(jsonb),pedpsy.authoring_release_allowed(uuid) TO "${role}"`);
   await client.query(`GRANT EXECUTE ON FUNCTION pedpsy.login_lock_blocked(text,text),pedpsy.login_lock_failure(text,text),pedpsy.login_lock_success(text,text) TO "${role}"`);
   await client.query(`GRANT EXECUTE ON FUNCTION pedpsy.participant_login_study(text) TO "${role}"`);

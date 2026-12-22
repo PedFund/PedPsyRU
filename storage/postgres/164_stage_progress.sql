@@ -1,5 +1,5 @@
 SET LOCAL search_path=pedpsy,pg_catalog;
--- 165: the participant's own stage list now carries per-stage progress
+-- 164: the participant's own stage list now carries per-stage progress
 -- (completed / total) so the cabinet can show "пройдено X из N" without an
 -- extra round-trip. "completed" counts methods whose LATEST non-invalidated
 -- attempt is completed, matching the researcher progress semantics.

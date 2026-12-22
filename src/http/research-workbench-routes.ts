@@ -39,7 +39,7 @@ export function registerResearchWorkbench(app:FastifyInstance,origin:string,apis
     if((group&&!uuid.test(group))||(stage&&!uuid.test(stage)))throw new ParticipationError(400,"INVALID_REQUEST");
     return apis.research.methodAnalytics(readParticipantCookie(r.headers.cookie,researcher),id(r),group,stage);
   });
-  for(const action of ["initialize","group","stage","add_stage","retire_stage","delete_stage","assign","copy_assignments","schema","remind"] as WorkbenchAction[])app.post(base+"/"+action,async r=>apis.research.change(token(r,researcher),id(r),action,r.body,proof(r)));
+  for(const action of ["initialize","group","stage","add_stage","delete_stage","assign","copy_assignments","schema","remind"] as WorkbenchAction[])app.post(base+"/"+action,async r=>apis.research.change(token(r,researcher),id(r),action,r.body,proof(r)));
   app.get("/api/v2/participant/profile",async r=>apis.profile.read(token(r,participant)));
   for(const action of ["restart","save","complete"] as const)app.post("/api/v2/participant/profile/"+action,async r=>apis.profile.change(token(r,participant),action,r.body,proof(r)));
 }
