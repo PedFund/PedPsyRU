@@ -33,7 +33,7 @@ test("PostgreSQL add_stage: additive next stage in an ACTIVE study copies method
   const x=await activeStudy(f),p=await enrolledParticipant(f,x),wb=new PostgresResearchWorkbench(f.runtime);
   const study=x.design.id,source=x.design.stages[0].id;
   // Participant completes passport and explicit study consent, then the stage is opened.
-  await x.access.open(x.r.session.token,study,x.design.groups[0].id,source,{expected_revision:0});
+  await p.access.open(x.r.session.token,study,x.design.groups[0].id,source,{expected_revision:0});
   const draft=await p.passports.read(p.session.token),saved=await p.passports.save(p.session.token,{schema_version:draft.schema_version,expected_revision:draft.revision,values:{sex:"female",age:30}});
   await p.passports.complete(p.session.token,{schema_version:saved.schema_version,expected_revision:saved.revision});
   await p.consents.accept(p.session.token,{purpose:"study_participation",document_version:"informed-consent-2026-11-24",expected_policy_revision:0,accept:true});
@@ -75,7 +75,7 @@ test("PostgreSQL add_stage: additive next stage in an ACTIVE study copies method
   const afterRead=await p.stages.read(p.session.token);
   assert.equal(afterRead.passport_completed,true);assert.equal(afterRead.required_consents_accepted,true);assert.deepEqual(afterRead.stages.map(s=>s.code),["T0"]);
   // Opening the new stage reveals it without any re-consent or passport change.
-  await x.access.open(x.r.session.token,study,x.design.groups[0].id,newStage.id,{expected_revision:0});
+  await p.access.open(x.r.session.token,study,x.design.groups[0].id,newStage.id,{expected_revision:0});
   const openedRead=await p.stages.read(p.session.token);
   assert.deepEqual(openedRead.stages.map(s=>s.code),["T0","T1"]);
   assert.equal(openedRead.passport_completed,true);assert.equal(openedRead.required_consents_accepted,true);
