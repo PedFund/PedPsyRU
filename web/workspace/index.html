@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="/workspace/styles.css?v=20261124-14">
   <script src="/workspace/qr.js?v=20261106-5" defer></script>
   <script src="/workspace/participant.js?v=20261126-16" defer></script>
-  <script src="/workspace/app.js?v=20261124-20" defer></script>
+  <script src="/workspace/app.js?v=20261222-1" defer></script>
 </head>
 <body>
 <div class="shell">
@@ -132,6 +132,7 @@
 
       <section id="study-design-section" class="card study-section" hidden>
         <div id="design-matrix" class="matrix"></div>
+        <div id="add-stage-active-box" hidden><button id="add-stage-active" type="button" class="secondary">Добавить этап</button></div>
         <p id="design-lock-note" class="error" hidden>Запись остановлена: состояние исследования изменилось. Вернитесь в «Мои исследования» и откройте его снова.</p>
         <div id="design-edit" hidden><fieldset id="design-fields"><div class="design-grid">
           <section><h3>Название исследования</h3><form id="rename-study-form"><label>Название<input id="rename-title" required maxlength="200"></label><button type="submit" class="secondary">Сохранить название</button></form></section>
@@ -210,6 +211,7 @@
       </section>
       <section id="study-progress-section" class="card study-section" hidden></section>
       <dialog id="copy-assignments-dialog"><form id="copy-assignments-form"><h3>Скопировать методики с предыдущего этапа?</h3><p id="copy-assignments-summary"></p><p class="error">Текущий набор выбранного этапа будет заменён.</p><div class="toolbar"><button type="submit">Заменить набор</button><button id="cancel-copy-assignments" type="button" class="text">Отмена</button></div></form></dialog>
+      <dialog id="add-stage-dialog"><form id="add-stage-form"><h3>Добавить следующий этап</h3><p id="add-stage-summary" class="muted"></p><label>Скопировать методики с этапа<select id="add-stage-source"></select></label><label>Название этапа для участника (необязательно)<input id="add-stage-name" maxlength="200" autocomplete="off" placeholder="Например, Повторная диагностика"></label><p class="muted">Прежние этапы и их назначения не изменятся. Новый этап по умолчанию не открыт для группы — открыть его можно на вкладке «Участники».</p><div class="toolbar"><button type="submit">Создать этап</button><button id="cancel-add-stage" type="button" class="text">Отмена</button></div></form></dialog>
       <dialog id="confirm-dialog"><form method="dialog"><h3>Подтвердите действие</h3><p id="confirm-text"></p><div class="toolbar"><button value="ok">Подтвердить</button><button value="cancel" class="secondary">Отмена</button></div></form></dialog>
     </section>
 
