@@ -9,11 +9,11 @@ const {PostgresParticipantConsents}=require("../dist/src/adapters/postgres/parti
 
 async function activeStudy(f){
   const staff=await verifiedStaff(f),r=await studyResearcher(f,staff);
+  // create_study already provisions one experimental group and stage T0 (ordinal 0).
   let design=await r.studies.create(r.session.token,"Synthetic active-stage add");
-  design=await r.studies.group(r.session.token,design.id,undefined,{name:"КГ",kind:"other",expected_version:design.version});
   design=await r.studies.group(r.session.token,design.id,undefined,{name:"ЭГ",kind:"other",expected_version:design.version});
-  design=await r.studies.stage(r.session.token,design.id,undefined,{code:"T0",display_name:"Диагностика ДО",ordinal:0,expected_version:design.version});
-  for(const g of design.groups)for(const s of design.stages)design=await r.studies.assign(r.session.token,design.id,{group_id:g.id,stage_id:s.id,release_ids:[f.seed.release_id],expected_version:design.version});
+  const stage=design.stages.find(s=>s.code==="T0");
+  for(const g of design.groups)design=await r.studies.assign(r.session.token,design.id,{group_id:g.id,stage_id:stage.id,release_ids:[f.seed.release_id],expected_version:design.version});
   design=await r.studies.lifecycle(r.session.token,design.id,{status:"active",expected_version:design.version});
   return {r,design};
 }
