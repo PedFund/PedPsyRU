@@ -30,7 +30,7 @@ scenario("no manual opening means empty own list; readiness is separate and read
  assert.deepEqual(await read(x),a);
 });
 scenario("opening another group stays invisible; only T1 can appear without fabricated T0",async(t,f,x)=>{
- await open(x,1,0);assert.deepEqual((await read(x)).stages,[]);await open(x,0,1);const a=await read(x);assert.equal(a.stages.length,1);assert.equal(a.stages[0].code,"T1");assert.equal(a.stages[0].display_name,"Повторная диагностика");assert.equal(a.stages[0].stage_id,x.design.stages[1].id);assert.equal(a.stages[0].opening_revision,1);assert.equal(a.stages[0].assignment_ids.length,1);assert.deepEqual(Object.keys(a.stages[0]).sort(),["assignment_ids","code","display_name","opening_revision","ordinal","stage_id"]);
+ await open(x,1,0);assert.deepEqual((await read(x)).stages,[]);await open(x,0,1);const a=await read(x);assert.equal(a.stages.length,1);assert.equal(a.stages[0].code,"T1");assert.equal(a.stages[0].display_name,"Повторная диагностика");assert.equal(a.stages[0].stage_id,x.design.stages[1].id);assert.equal(a.stages[0].opening_revision,1);assert.equal(a.stages[0].assignment_ids.length,1);assert.equal(a.stages[0].completed,0);assert.equal(a.stages[0].total,1);assert.deepEqual(Object.keys(a.stages[0]).sort(),["assignment_ids","code","completed","display_name","opening_revision","ordinal","stage_id","total"]);
  assert.equal((await f.admin.query("SELECT count(*) n FROM pedpsy.stage_enrollments WHERE study_id=$1",[x.design.id])).rows[0].n,"0");
  await open(x,0,0);assert.deepEqual((await read(x)).stages.map(s=>s.code),["T0","T1"]);
 });
