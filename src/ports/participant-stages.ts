@@ -3,6 +3,7 @@
 export interface ParticipantStage {
   readonly stage_id:string;readonly code:string;readonly display_name:string|null;readonly ordinal:number;
   readonly opening_revision:1;readonly assignment_ids:readonly string[];
+  readonly completed:number;readonly total:number;
 }
 export interface ParticipantStagesSnapshot {
   readonly study_id:string;readonly group_id:string;

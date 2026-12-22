@@ -172,6 +172,10 @@
       const text=document.createElement("div");text.className="participant-stage-text";
       const name=document.createElement("strong");name.className="participant-stage-name";name.textContent=s.display_name||s.code;text.append(name);
       if(s.display_name){const code=document.createElement("small");code.className="participant-stage-code";code.textContent=s.code;text.append(code);}
+      const total=Number(s.total)||(Array.isArray(s.assignment_ids)?s.assignment_ids.length:0);
+      const done=Number(s.completed)||0;
+      const progress=document.createElement("small");progress.className="participant-stage-progress"+(done>=total&&total>0?" is-complete":"");
+      progress.textContent=(done>=total&&total>0?"Пройдено ":"Заполнено ")+done+" из "+total;text.append(progress);
       const button=document.createElement("button");button.type="button";button.className="participant-stage-action";button.textContent="К методикам";
       button.dataset.blocked=String(!stages.passport_completed||!stages.required_consents_accepted);
       button.disabled=button.dataset.blocked==="true";
