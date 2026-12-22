@@ -175,7 +175,7 @@
       const total=Number(s.total)||(Array.isArray(s.assignment_ids)?s.assignment_ids.length:0);
       const done=Number(s.completed)||0;
       const progress=document.createElement("small");progress.className="participant-stage-progress"+(done>=total&&total>0?" is-complete":"");
-      progress.textContent=(done>=total&&total>0?"Пройдено ":"Заполнено ")+done+" из "+total;text.append(progress);
+      progress.textContent="Заполнено "+done+" из "+total;text.append(progress);
       const button=document.createElement("button");button.type="button";button.className="participant-stage-action";button.textContent="К методикам";
       button.dataset.blocked=String(!stages.passport_completed||!stages.required_consents_accepted);
       button.disabled=button.dataset.blocked==="true";
