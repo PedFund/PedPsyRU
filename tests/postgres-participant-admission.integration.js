@@ -17,10 +17,24 @@ scenario("pilot admission admits 200 distinct participants without a global reje
   for(let index=0;index<200;index++)assert.equal(await admitted(f,"P-"+index,900),true);
   assert.equal(await globalCount(f),200);
 });
-scenario("per-code five-per-window limit is unchanged under a pilot global limit",async f=>{
+scenario("per-code limit still blocks the sixth attempt within the window",async f=>{
   for(let index=0;index<5;index++)assert.equal(await admitted(f,"SAME-CODE",900),true);
   const throttled=await call(f,"SAME-CODE",900);assert.equal(throttled.rows[0].throttled,true);
   assert.equal(await globalCount(f),6);
+});
+scenario("personal email and code limits expire after three minutes",async f=>{
+  const study=randomUUID(),address="window@example.test",code="SHORT-WINDOW";
+  for(const [bucket, attempt] of [
+    [`pedpsy-email-login:${study}:${address}`,()=>email(f,study,address,false,900)],
+    [`pedpsy-login:${code}`,()=>call(f,code,900)]
+  ]){
+    for(let index=0;index<5;index++)assert.equal((await attempt()).rowCount,0);
+    const age=async ms=>f.admin.query("UPDATE pedpsy.login_throttles SET window_start_ms=floor(extract(epoch FROM clock_timestamp())*1000)::bigint-$2::bigint WHERE bucket_hash='sha256:'||encode(sha256(convert_to($1,'UTF8')),'hex')",[bucket,ms]);
+    await age(150000);
+    assert.equal((await attempt()).rows[0].throttled,true);
+    await age(180000);
+    assert.equal((await attempt()).rowCount,0);
+  }
 });
 scenario("code and email login share one global bucket, so the higher pilot limit applies to both",async f=>{
   const study=randomUUID();
