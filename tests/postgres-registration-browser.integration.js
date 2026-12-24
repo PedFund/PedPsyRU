@@ -21,6 +21,16 @@ test("registration browser: group link + email + password signs in without a cod
   await page.wait("document.getElementById('participant-register-form') && !document.getElementById('participant-signin').disabled");
   assert.equal(await page.evaluate("Boolean(document.getElementById('resume-code'))"), true);
   assert.equal(await page.evaluate("document.getElementById('resume-code').hidden"), true);
+  await page.evaluate("document.querySelector('[aria-controls=registration-password]').click()");
+  assert.equal(await page.evaluate("document.getElementById('registration-password').type"), "text");
+  await page.evaluate("document.querySelector('[aria-controls=registration-password]').click()");
+  assert.equal(await page.evaluate("document.getElementById('registration-password').type"), "password");
+  for(const [width,height] of [[360,640],[768,1024],[1440,900]]){
+    await page.send("Emulation.setDeviceMetricsOverride",{width,height,deviceScaleFactor:1,mobile:false});
+    assert.equal(await page.evaluate("document.documentElement.scrollWidth<=innerWidth"),true);
+    assert.equal(await page.evaluate("document.querySelector('[aria-controls=registration-password]').getBoundingClientRect().height>=44"),true);
+  }
+  await page.send("Emulation.clearDeviceMetricsOverride",{});
   await page.evaluate(`document.getElementById('registration-email').value=${JSON.stringify(email)};document.getElementById('registration-password').value=${JSON.stringify(password)};document.getElementById('contact-approval').checked=true;document.getElementById('participant-register-form').requestSubmit();`);
   await page.wait("document.getElementById('participant-stage-list')");
   assert.equal(await page.evaluate("document.getElementById('confirmation-box')?.hidden ?? true"), true);
