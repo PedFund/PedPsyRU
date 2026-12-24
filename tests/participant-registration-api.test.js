@@ -143,7 +143,13 @@ test("password recovery works without a group link and still refuses a malformed
   assert.deepEqual(await api.forgotPassword("", request, pending, "csrf"), {status: "accepted"});
   assert.deepEqual(await api.forgotPassword(invite, request, pending, "csrf"), {status: "accepted"});
   assert.deepEqual(await api.resetPassword("", confirmationInput, pending, "csrf"), {status: "password_reset"});
-  assert.deepEqual(calls.map(call => call[0]), ["", invite, ""]);
+  const shortCode = {...confirmationInput, code: "abcdEFGH23"};
+  assert.deepEqual(await api.resetPassword("", shortCode, pending, "csrf"), {status: "password_reset"});
+  assert.deepEqual(calls.map(call => call[0]), ["", invite, "", ""]);
+  assert.equal(calls[3][1].code, shortCode.code);
+  for (const code of ["abcdEFGH2", "abcdEFGH230", "abcdEFGH21", "abcdEFGHO2"]) {
+    assert.throws(() => api.resetPassword("", {...confirmationInput, code}, pending, "csrf"), e => e.code === "INVALID_REGISTRATION_INPUT");
+  }
   for (const bad of ["bad-token", "x".repeat(42), " https://example.test/"]) {
     assert.throws(() => api.forgotPassword(bad, request, pending, "csrf"), unavailable);
     assert.throws(() => api.resetPassword(bad, confirmationInput, pending, "csrf"), unavailable);

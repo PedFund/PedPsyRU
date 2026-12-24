@@ -67,7 +67,7 @@ export function passwordResetRequest(input: unknown): PasswordResetRequest {
 }
 export function passwordResetConfirmation(input: unknown): PasswordResetConfirmation {
   const b = object(input, ["email", "code", "password"]);
-  if (typeof b.code !== "string" || !/^[A-Za-z0-9_-]{20,80}$/.test(b.code)) throw new ParticipationError(400, "INVALID_REGISTRATION_INPUT");
+  if (typeof b.code !== "string" || !/^([A-HJ-NP-Za-hj-np-z2-9]{10}|[A-Za-z0-9_-]{20,80})$/.test(b.code)) throw new ParticipationError(400, "INVALID_REGISTRATION_INPUT");
   return {email: participantEmail(b.email), code: b.code, password: password(b.password)};
 }
 export function participantEmailLogin(input: unknown): ParticipantEmailLogin {
