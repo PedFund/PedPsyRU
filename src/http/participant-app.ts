@@ -71,7 +71,13 @@ export function createParticipantApp(api: Api, origin: string,extension?:{regist
   if(metrics)app.addHook("onRequest",metrics.onRequest);
   app.addHook("onRequest",async request=>{
     const source=request.headers.origin,site=request.headers["sec-fetch-site"];
-    if(request.headers.host!==url.host || source!==undefined && source!==origin || site!==undefined && !["same-origin","none"].includes(String(site)) ||
+    // In-app browsers (Telegram and friends) send top-level page loads with an opaque
+    // "Origin: null" and a cross-site Sec-Fetch-Site, which locked their users out.
+    // Navigations are GET/HEAD and carry no CSRF risk, so the strict origin pairing
+    // guards only non-navigational requests; write requests still need our origin.
+    const navigation=["GET","HEAD"].includes(request.method)&&request.headers["sec-fetch-mode"]==="navigate";
+    if(request.headers.host!==url.host ||
+      !navigation && (source!==undefined && source!==origin && source!=="null" || site!==undefined && !["same-origin","none"].includes(String(site))) ||
       !["GET","HEAD"].includes(request.method) && source!==origin) throw new ParticipationError(403,"ORIGIN_REJECTED");
   });
   app.setNotFoundHandler(async (_request,reply)=>reply.code(404).send({error:"NOT_AVAILABLE"}));
