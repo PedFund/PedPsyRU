@@ -28,6 +28,9 @@ function staticRoutes(app:FastifyInstance,assets:WorkspaceAssets){
   app.get("/workspace/styles.css",async(_r,reply)=>reply.type("text/css; charset=utf-8").send(assets.css));
   if(assets.participantJs!==undefined)app.get("/workspace/participant.js",async(_r,reply)=>reply.type("text/javascript; charset=utf-8").send(assets.participantJs));
   if(assets.qrJs!==undefined)app.get("/workspace/qr.js",async(_r,reply)=>reply.type("text/javascript; charset=utf-8").send(assets.qrJs));
+  // Short invite links: /j/<token> -> /workspace#join=<token>. The token format
+  // is validated before redirecting, so nothing else is reflected into Location.
+  app.get("/j/:token",async(r,reply)=>{const value=(r.params as {token:string}).token;return /^[A-Za-z0-9_-]{43}$/.test(value)?reply.redirect("/workspace#join="+value):reply.code(404).send({error:"NOT_AVAILABLE"});});
 }
 export function createWorkspacePreviewApp(assets:WorkspaceAssets){
   const app=createBaseApp();staticRoutes(app,assets);
