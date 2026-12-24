@@ -232,3 +232,4 @@ aside .brand{font-size:26px;line-height:1.15}
 .participant-entry-link{margin:18px 0 0;font-size:14px}
 .participant-entry-link a{color:#0d626c;text-underline-offset:3px}
 .participant-entry-link a:focus-visible{outline:3px solid #82c9d6;outline-offset:2px;border-radius:3px}
+#participant-platform-address{overflow-wrap:anywhere}
